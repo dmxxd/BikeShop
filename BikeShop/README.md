@@ -12,16 +12,12 @@
 
 ## Установка и запуск
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\setup.ps1
-powershell -ExecutionPolicy Bypass -File .\run.ps1
-```
-
-`setup.ps1` выполняет `database.sql` и собирает проект. Скрипт БД можно выполнить
-вручную:
+Команды выполняются из корня репозитория — там, где лежит `database.sql`:
 
 ```powershell
 sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -i database.sql
+dotnet build .\BikeShop\BikeShop.csproj -c Release
+.\BikeShop\bin\Release\net8.0-windows\BikeShop.exe
 ```
 
 ## База данных

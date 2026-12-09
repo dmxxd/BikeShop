@@ -23,17 +23,14 @@
 ## Быстрый старт
 
 ```powershell
-# 1. Создать базу данных и собрать проект
-powershell -ExecutionPolicy Bypass -File .\setup.ps1
-
-# 2. Запустить приложение
-powershell -ExecutionPolicy Bypass -File .\run.ps1
-```
-
-Скрипт базы данных можно выполнить отдельно:
-
-```powershell
+# 1. Создать базу данных
 sqlcmd -S .\SQLEXPRESS -E -C -f 65001 -i database.sql
+
+# 2. Собрать проект
+dotnet build .\BikeShop\BikeShop.csproj -c Release
+
+# 3. Запустить приложение
+.\BikeShop\bin\Release\net8.0-windows\BikeShop.exe
 ```
 
 `database.sql` создаёт базу `bikeshop`, таблицы с первичными и внешними ключами,
@@ -49,8 +46,7 @@ BikeShop/
 │  ├─ tools/generate_sql.py  генератор скрипта БД из данных импорта
 │  └─ BikeShop.csproj
 ├─ database.sql              схема и данные базы
-├─ setup.ps1                 создание БД и сборка
-└─ run.ps1                   запуск приложения
+└─ BikeShop/BikeShop.csproj  проект C#
 ```
 
 ## Роли
