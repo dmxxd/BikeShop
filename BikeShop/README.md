@@ -62,4 +62,3 @@ dotnet build .\BikeShop\BikeShop.csproj -c Release
 | `AppStyle.cs` | палитра, шрифт, общие контролы |
 | `User.cs` | роли и права |
 | `database.sql` | схема, данные, представление |
-| `tools/generate_sql.py` | генератор скрипта БД из данных импорта |

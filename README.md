@@ -43,7 +43,6 @@ BikeShop/
 ├─ BikeShop/                 проект C# (исходный код, ресурсы)
 │  ├─ *.cs                   формы и логика
 │  ├─ Resources/             логотип, иконка, фотографии товаров
-│  ├─ tools/generate_sql.py  генератор скрипта БД из данных импорта
 │  └─ BikeShop.csproj
 ├─ database.sql              схема и данные базы
 └─ BikeShop/BikeShop.csproj  проект C#
