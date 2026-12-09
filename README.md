@@ -45,7 +45,6 @@ BikeShop/
 │  ├─ Resources/             логотип, иконка, фотографии товаров
 │  └─ BikeShop.csproj
 ├─ database.sql              схема и данные базы
-└─ BikeShop/BikeShop.csproj  проект C#
 ```
 
 ## Роли
