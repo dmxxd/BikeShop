@@ -44,7 +44,7 @@ public sealed class LoginForm : Form
         var card = new Panel
         {
             Size = new Size(280, 190),
-            BackColor = AppStyle.White,
+            BackColor = AppStyle.Secondary,
             Padding = new Padding(10),
             Margin = new Padding(0, 0, 0, 28)
         };

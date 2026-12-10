@@ -57,7 +57,7 @@ public sealed class MainForm : Form
         var logoCard = new Panel
         {
             Size = new Size(218, 150),
-            BackColor = AppStyle.White,
+            BackColor = AppStyle.Secondary,
             Padding = new Padding(8),
             Margin = new Padding(0, 0, 0, 12)
         };
