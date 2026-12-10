@@ -210,10 +210,16 @@ public sealed class ProductEditForm : Form
 
     private void ShowPreview(string path)
     {
-        var resolved = Path.Combine(AppContext.BaseDirectory, "Resources", "products", path);
-        var source = File.Exists(path) ? path : File.Exists(resolved) ? resolved : string.Empty;
+        var folder = Path.Combine(AppContext.BaseDirectory, "Resources", "products");
+        var resolved = Path.Combine(folder, path);
+
+        // Файл из набора ресурсов задания: показывается, когда фото у товара не задано.
+        var source = File.Exists(path) ? path
+            : File.Exists(resolved) ? resolved
+            : Path.Combine(folder, "picture.png");
+
         preview.Image?.Dispose();
-        preview.Image = string.IsNullOrEmpty(source) ? null : Image.FromFile(source);
+        preview.Image = File.Exists(source) ? Image.FromFile(source) : null;
     }
 
     private void Save()
