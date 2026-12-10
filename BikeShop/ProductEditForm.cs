@@ -15,7 +15,6 @@ public sealed class ProductEditForm : Form
     private readonly NumericUpDown discount = new() { Minimum = 0, Maximum = 100, DecimalPlaces = 0 };
     private readonly NumericUpDown stock = new() { Minimum = 0, Maximum = 100000, DecimalPlaces = 0 };
     private readonly TextBox image = AppStyle.TextBox();
-    private readonly Label info = AppStyle.Label("Пропорции изображения не искажаются.", 9f);
     private readonly TextBox description = new()
     {
         Multiline = true,
@@ -112,13 +111,12 @@ public sealed class ProductEditForm : Form
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 5,
+            RowCount = 4,
             Margin = new Padding(0)
         };
         right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         right.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         right.RowStyles.Add(new RowStyle(SizeType.Absolute, 240));
-        right.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         right.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         right.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
@@ -139,10 +137,6 @@ public sealed class ProductEditForm : Form
         frame.Controls.Add(noPhoto);
         noPhoto.BringToFront();
 
-        info.Text = "Изображение вписывается целиком, пропорции и цвета не меняются.";
-        info.MaximumSize = new Size(320, 0);
-        info.Margin = new Padding(0, 0, 0, 8);
-
         var buttons = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
@@ -161,9 +155,8 @@ public sealed class ProductEditForm : Form
 
         right.Controls.Add(caption, 0, 0);
         right.Controls.Add(frame, 0, 1);
-        right.Controls.Add(info, 0, 2);
-        right.Controls.Add(new Panel { Dock = DockStyle.Fill, Margin = new Padding(0) }, 0, 3);
-        right.Controls.Add(buttons, 0, 4);
+        right.Controls.Add(new Panel { Dock = DockStyle.Fill, Margin = new Padding(0) }, 0, 2);
+        right.Controls.Add(buttons, 0, 3);
 
         AcceptButton = save;
         CancelButton = cancel;
