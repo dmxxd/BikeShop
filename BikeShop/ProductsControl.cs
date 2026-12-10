@@ -185,12 +185,25 @@ public sealed class ProductsControl : UserControl
             if (grid.Columns["image"] is not null) grid.Columns["image"]!.Visible = false;
             RenameColumns();
             ApplyColumnWeights();
+            ApplySorting();
             count.Text = $"Найдено: {grid.Rows.Count}";
         }
         catch (Exception ex)
         {
             MessageBox.Show("Не удалось загрузить товары.\n\n" + ex.Message,
                 "Ошибка базы данных", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    // Сортировка по щелчку на заголовке доступна только менеджеру и администратору:
+    // клиент и гость просматривают товары без сортировки (Приложение 1).
+    private void ApplySorting()
+    {
+        foreach (DataGridViewColumn column in grid.Columns)
+        {
+            column.SortMode = user.CanSearch
+                ? DataGridViewColumnSortMode.Automatic
+                : DataGridViewColumnSortMode.NotSortable;
         }
     }
 
