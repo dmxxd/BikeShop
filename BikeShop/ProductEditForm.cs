@@ -31,7 +31,8 @@ public sealed class ProductEditForm : Form
     private readonly Label noPhoto = new()
     {
         Text = "Фото не выбрано",
-        Dock = DockStyle.Fill,
+        Dock = DockStyle.Bottom,
+        Height = 22,
         TextAlign = ContentAlignment.MiddleCenter,
         ForeColor = AppStyle.Muted,
         BackColor = AppStyle.White,
@@ -239,15 +240,30 @@ public sealed class ProductEditForm : Form
     {
         var folder = Path.Combine(AppContext.BaseDirectory, "Resources", "products");
         var resolved = Path.Combine(folder, path);
-
-        // Файл из набора ресурсов задания: показывается, когда фото у товара не задано.
-        var source = File.Exists(path) ? path
-            : File.Exists(resolved) ? resolved
-            : Path.Combine(folder, "picture.png");
+        var source = File.Exists(path) ? path : File.Exists(resolved) ? resolved : null;
 
         preview.Image?.Dispose();
-        preview.Image = File.Exists(source) ? Image.FromFile(source) : null;
-        noPhoto.Visible = string.IsNullOrWhiteSpace(path) || preview.Image is null;
+        preview.Image = null;
+        noPhoto.Visible = false;
+
+        if (source is not null)
+        {
+            preview.SizeMode = PictureBoxSizeMode.Zoom;
+            preview.Image = Image.FromFile(source);
+            return;
+        }
+
+        // Фото не задано — уменьшенная заглушка из набора ресурсов задания.
+        var placeholderPath = Path.Combine(folder, "picture.png");
+        if (!File.Exists(placeholderPath)) return;
+
+        using var placeholder = Image.FromFile(placeholderPath);
+        var scale = DeviceDpi / 96f;
+        var height = (int)Math.Round(72 * scale);
+        var width = (int)Math.Round(height * placeholder.Width / (double)placeholder.Height);
+        preview.SizeMode = PictureBoxSizeMode.CenterImage;
+        preview.Image = new Bitmap(placeholder, new Size(width, height));
+        noPhoto.Visible = true;
         noPhoto.BringToFront();
     }
 
