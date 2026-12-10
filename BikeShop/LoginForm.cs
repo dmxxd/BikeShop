@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 
 namespace BikeShop;
 
@@ -25,7 +25,7 @@ public sealed class LoginForm : Form
         login.Focus();
     }
 
-    /// <summary>Левая декоративная панель с логотипом компании.</summary>
+    // Левая панель с логотипом компании.
     private Control BuildHeroPanel()
     {
         var hero = new TableLayoutPanel
@@ -81,7 +81,7 @@ public sealed class LoginForm : Form
         return hero;
     }
 
-    /// <summary>Правая панель: поля ввода и кнопки. Высоты строк считаются по шрифту.</summary>
+    // Правая панель: поля входа и кнопки.
     private Control BuildLoginPanel()
     {
         var panel = new TableLayoutPanel
@@ -130,7 +130,7 @@ public sealed class LoginForm : Form
         buttons.Controls.Add(guest);
         AddRow(panel, buttons);
 
-        // Свободное место снизу: при увеличении окна контент остаётся сверху.
+        // Пустое место снизу, чтобы поля оставались прижатыми к верху.
         panel.RowCount++;
         panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         return panel;

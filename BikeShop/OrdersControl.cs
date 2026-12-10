@@ -1,4 +1,4 @@
-using System.Data;
+﻿using System.Data;
 using System.Drawing;
 
 namespace BikeShop;
@@ -135,11 +135,8 @@ LEFT JOIN dbo.order_statuses st ON st.id = o.status_id";
         }
     }
 
-    /// <summary>
-    /// Пропорции колонок задаются весами: в режиме Fill прямая установка
-    /// Width приводит к исключению при отрисовке. Даты получают ширину по
-    /// содержимому, иначе «20.04.2023» обрезается многоточием.
-    /// </summary>
+    // Ширина колонок задаётся весами: в режиме Fill менять Width нельзя.
+    // Датам ширина считается по содержимому, иначе дата обрезается.
     private void ApplyColumnWeights()
     {
         foreach (var key in new[] { "order_date", "delivery_date" })

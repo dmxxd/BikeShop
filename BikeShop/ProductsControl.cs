@@ -1,4 +1,4 @@
-using System.Data;
+﻿using System.Data;
 using System.Drawing;
 
 namespace BikeShop;
@@ -27,7 +27,7 @@ public sealed class ProductsControl : UserControl
         LoadProducts();
     }
 
-    /// <summary>Заголовок раздела с автоматической высотой под текущий DPI.</summary>
+    // Заголовок раздела.
     private Control BuildHeader()
     {
         var header = new TableLayoutPanel
@@ -70,10 +70,7 @@ public sealed class ProductsControl : UserControl
         return header;
     }
 
-    /// <summary>
-    /// Панель фильтров. Перенос по строкам вместо фиксированной высоты:
-    /// при любом DPI и ширине окна элементы остаются видимыми.
-    /// </summary>
+    // Панель фильтров с переносом по строкам, чтобы элементы не пропадали.
     private Control BuildToolbar()
     {
         var toolbar = new FlowLayoutPanel
@@ -215,11 +212,8 @@ public sealed class ProductsControl : UserControl
             if (grid.Columns[pair.Key] is not null) grid.Columns[pair.Key]!.HeaderText = pair.Value;
     }
 
-    /// <summary>
-    /// Пропорции колонок считаются от фактической ширины заголовков: при 200 % DPI
-    /// и узком окне жёсткие веса сжимали «Производитель» и «Остаток» до обрезки.
-    /// Наименование получает полуторный запас, так как это основная колонка.
-    /// </summary>
+    // Веса колонок считаются от ширины заголовков: иначе «Производитель»
+    // и «Остаток» обрезаются. «Наименование» получает запас как основная колонка.
     private void ApplyColumnWeights()
     {
         foreach (DataGridViewColumn column in grid.Columns)
@@ -240,11 +234,8 @@ public sealed class ProductsControl : UserControl
         }
     }
 
-    /// <summary>
-    /// Скидка свыше 15 % выделяется фоном #483D8B на всей строке, как требует
-    /// руководство по стилю. Шрифт создаётся один раз: в CellFormatting
-    /// постоянное создание Font привело бы к утечке GDI-ресурсов.
-    /// </summary>
+    // Скидка больше 15 % выделяется фоном #483D8B на всей строке.
+    // Шрифт создаётся один раз, иначе при отрисовке будет утечка ресурсов.
     private void Grid_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
     {
         if (grid.Columns.Count == 0 || e.RowIndex < 0 || e.RowIndex >= grid.Rows.Count) return;
@@ -266,7 +257,7 @@ public sealed class ProductsControl : UserControl
 
     private static readonly Font DiscountFont = AppStyle.Font(10f, FontStyle.Bold);
 
-    /// <summary>Удаление товара доступно администратору (Приложение 1).</summary>
+    // Удаление товара доступно только администратору.
     private void DeleteSelected()
     {
         if (!user.CanEditProducts || grid.CurrentRow is null) return;
@@ -280,7 +271,7 @@ public sealed class ProductsControl : UserControl
         var message = $"Удалить товар «{name}»?";
         if (used > 0)
         {
-            // Связь order_items — ON DELETE CASCADE: позиции заказов удалятся вместе с товаром.
+            // Позиции заказов удалятся вместе с товаром (ON DELETE CASCADE).
             message += $"\n\nТовар входит в {used} поз. заказов. Позиции будут удалены из заказов безвозвратно.";
         }
 

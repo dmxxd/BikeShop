@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 
 namespace BikeShop;
 
@@ -23,10 +23,7 @@ public sealed class MainForm : Form
         ShowProducts();
     }
 
-    /// <summary>
-    /// Боковое меню: логотип и навигация сверху, данные пользователя и выход
-    /// прижаты к нижнему краю, поэтому не зависят от высоты окна и DPI.
-    /// </summary>
+    // Боковое меню: логотип и навигация сверху, пользователь и выход снизу.
     private Control BuildSidebar()
     {
         var sidebar = new TableLayoutPanel

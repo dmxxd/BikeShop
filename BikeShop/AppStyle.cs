@@ -1,8 +1,8 @@
-using System.Drawing;
+﻿using System.Drawing;
 
 namespace BikeShop;
 
-/// <summary>Палитра, шрифт и общие элементы оформления из руководства по стилю.</summary>
+// Цвета, шрифт и общие элементы оформления из руководства по стилю.
 internal static class AppStyle
 {
     public static readonly Color White = ColorTranslator.FromHtml("#FFFFFF");
@@ -14,16 +14,13 @@ internal static class AppStyle
     public static readonly Color Text = ColorTranslator.FromHtml("#1F1B2E");
     public static readonly Color Muted = ColorTranslator.FromHtml("#6B6580");
 
-    /// <summary>Базовая шкала разметки: все размеры задаются для 96 DPI.</summary>
+    // Все размеры в коде задаются для 96 DPI.
     public const int BaseDpi = 96;
 
     public static Font Font(float size = 10f, FontStyle style = FontStyle.Regular)
         => new("Arial", size, style);
 
-    /// <summary>
-    /// Настройка формы до сборки разметки. Размеры задаются в единицах 96 DPI,
-    /// масштабирование выполняет <see cref="Finish"/>.
-    /// </summary>
+    // Настройка формы до сборки разметки.
     public static void Prepare(Form form, Size clientSize)
     {
         form.AutoScaleMode = AutoScaleMode.None;
@@ -33,11 +30,7 @@ internal static class AppStyle
         form.StartPosition = FormStartPosition.CenterScreen;
     }
 
-    /// <summary>
-    /// Вызывается последним в конструкторе формы: растягивает собранную
-    /// разметку под текущий DPI монитора. Шрифты заданы в пунктах и в
-    /// масштабировании не нуждаются.
-    /// </summary>
+    // Вызывается в конце конструктора: подгоняет готовую разметку под DPI монитора.
     public static void Finish(Form form, Size minimumSize)
     {
         var factor = ScaleFactor(form);
@@ -53,11 +46,11 @@ internal static class AppStyle
         form.DpiChanged += (_, e) => Rescale(form, e.DeviceDpiNew / (float)e.DeviceDpiOld);
     }
 
-    /// <summary>Множитель текущего DPI относительно базовых 96 DPI.</summary>
+    // Во сколько раз текущий DPI больше 96.
     public static float ScaleFactor(Control control)
         => control.DeviceDpi / (float)BaseDpi;
 
-    /// <summary>Масштабирует отдельную ветку контролов, созданную после старта формы.</summary>
+    // Масштабирует контролы, созданные уже после старта формы.
     public static void ScaleTree(Control control)
     {
         var factor = ScaleFactor(control);
@@ -76,10 +69,7 @@ internal static class AppStyle
             (int)Math.Round(form.MinimumSize.Height * factor));
     }
 
-    /// <summary>
-    /// Ограничивает окно рабочей областью монитора: при высоком DPI форма,
-    /// рассчитанная на 96 DPI, иначе окажется больше экрана.
-    /// </summary>
+    // Не даёт окну выйти за рабочую область экрана.
     private static void ClampToWorkArea(Form form)
     {
         var area = Screen.FromControl(form).WorkingArea;
@@ -146,10 +136,7 @@ internal static class AppStyle
             Margin = new Padding(0)
         };
 
-    /// <summary>
-    /// Строка «подпись — поле» с автоматической высотой: при любом DPI
-    /// текст не обрезается, потому что высота считается по шрифту.
-    /// </summary>
+    // Строка «подпись — поле». Высота считается по шрифту, поэтому текст не обрезается.
     public static void AddFieldRow(TableLayoutPanel panel, string caption, Control control, float captionSize = 9f)
     {
         var row = panel.RowCount++;
@@ -165,7 +152,7 @@ internal static class AppStyle
         panel.Controls.Add(control, 1, row);
     }
 
-    /// <summary>Панель с колонками «подпись/поле» и вертикальной прокруткой.</summary>
+    // Панель с колонками «подпись/поле» и прокруткой.
     public static TableLayoutPanel FieldPanel(int labelPercent = 38, int fieldPercent = 62)
     {
         var panel = new TableLayoutPanel

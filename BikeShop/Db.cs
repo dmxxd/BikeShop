@@ -1,9 +1,9 @@
-using System.Data;
+﻿using System.Data;
 using Microsoft.Data.SqlClient;
 
 namespace BikeShop;
 
-/// <summary>Доступ к базе данных SQL Server.</summary>
+// Подключение к базе данных SQL Server и общие запросы.
 internal static class Db
 {
     internal const string ConnectionString =

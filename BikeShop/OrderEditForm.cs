@@ -1,4 +1,4 @@
-using System.Data;
+﻿using System.Data;
 using Microsoft.Data.SqlClient;
 
 namespace BikeShop;
@@ -47,7 +47,7 @@ public sealed class OrderEditForm : Form
         Load += (_, _) => LoadData();
     }
 
-    /// <summary>Реквизиты заказа: подпись и поле в отдельных строках с авторазмером.</summary>
+    // Верхняя часть формы: номер, даты, пункт выдачи, клиент, код и статус.
     private Control BuildHeader()
     {
         var header = new TableLayoutPanel

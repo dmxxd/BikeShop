@@ -1,4 +1,4 @@
-using System.Data;
+﻿using System.Data;
 using System.Drawing;
 
 namespace BikeShop;
@@ -65,10 +65,7 @@ public sealed class ProductEditForm : Form
         AppStyle.Finish(this, new Size(820, 620));
     }
 
-    /// <summary>
-    /// Поля формы. Высота каждой строки вычисляется по шрифту, поэтому при
-    /// масштабировании 125–200 % подписи и поля не обрезаются.
-    /// </summary>
+    // Поля формы. Высота строк считается по шрифту, поэтому подписи не обрезаются.
     private Control BuildFields()
     {
         var fields = AppStyle.FieldPanel(38, 62);
@@ -103,7 +100,7 @@ public sealed class ProductEditForm : Form
         browse.Margin = new Padding(0, 4, 0, 4);
         fields.Controls.Add(browse, 1, browseRow);
 
-        // Строка-распорка, чтобы поля прижимались к верху панели.
+        // Распорка: поля остаются сверху, пустое место уходит вниз.
         var spacer = fields.RowCount++;
         fields.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         return fields;
@@ -128,8 +125,7 @@ public sealed class ProductEditForm : Form
         var caption = AppStyle.Label("Фото товара", 9f, true);
         caption.Margin = new Padding(0, 0, 0, 6);
 
-        // Карточка фотографии: белое поле с тонкой рамкой, изображение вписывается
-        // целиком (Zoom), поэтому пропорции и цвета исходного файла не меняются.
+        // Карточка фото: белое поле с рамкой, изображение вписывается целиком (Zoom).
         var frame = new Panel
         {
             Dock = DockStyle.Fill,
@@ -253,7 +249,7 @@ public sealed class ProductEditForm : Form
             return;
         }
 
-        // Фото не задано — уменьшенная заглушка из набора ресурсов задания.
+        // Фото не задано — показываем уменьшенную заглушку из ресурсов.
         var placeholderPath = Path.Combine(folder, "picture.png");
         if (!File.Exists(placeholderPath)) return;
 
