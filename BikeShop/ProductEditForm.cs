@@ -26,7 +26,17 @@ public sealed class ProductEditForm : Form
     {
         Dock = DockStyle.Fill,
         SizeMode = PictureBoxSizeMode.Zoom,
-        BackColor = AppStyle.Surface
+        BackColor = AppStyle.White
+    };
+    private readonly Label noPhoto = new()
+    {
+        Text = "Фото не выбрано",
+        Dock = DockStyle.Fill,
+        TextAlign = ContentAlignment.MiddleCenter,
+        ForeColor = AppStyle.Muted,
+        BackColor = AppStyle.White,
+        Font = AppStyle.Font(9f),
+        Visible = false
     };
 
     public ProductEditForm(int? id)
@@ -104,23 +114,35 @@ public sealed class ProductEditForm : Form
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 4,
+            RowCount = 5,
             Margin = new Padding(0)
         };
         right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        right.RowStyles.Add(new RowStyle(SizeType.Absolute, 220));
+        right.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        right.RowStyles.Add(new RowStyle(SizeType.Absolute, 240));
         right.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         right.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         right.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
+        var caption = AppStyle.Label("Фото товара", 9f, true);
+        caption.Margin = new Padding(0, 0, 0, 6);
+
+        // Карточка фотографии: белое поле с тонкой рамкой, изображение вписывается
+        // целиком (Zoom), поэтому пропорции и цвета исходного файла не меняются.
         var frame = new Panel
         {
             Dock = DockStyle.Fill,
-            BackColor = AppStyle.Surface,
-            Margin = new Padding(0, 0, 0, 8)
+            BackColor = AppStyle.White,
+            Padding = new Padding(10),
+            Margin = new Padding(0, 0, 0, 10)
         };
+        frame.Paint += (_, e) => ControlPaint.DrawBorder(
+            e.Graphics, frame.ClientRectangle, AppStyle.Border, ButtonBorderStyle.Solid);
         frame.Controls.Add(preview);
+        frame.Controls.Add(noPhoto);
+        noPhoto.BringToFront();
 
+        info.Text = "Изображение вписывается целиком, пропорции и цвета не меняются.";
         info.MaximumSize = new Size(320, 0);
         info.Margin = new Padding(0, 0, 0, 8);
 
@@ -140,10 +162,11 @@ public sealed class ProductEditForm : Form
         buttons.Controls.Add(save);
         buttons.Controls.Add(cancel);
 
-        right.Controls.Add(frame, 0, 0);
-        right.Controls.Add(info, 0, 1);
-        right.Controls.Add(new Panel { Dock = DockStyle.Fill, Margin = new Padding(0) }, 0, 2);
-        right.Controls.Add(buttons, 0, 3);
+        right.Controls.Add(caption, 0, 0);
+        right.Controls.Add(frame, 0, 1);
+        right.Controls.Add(info, 0, 2);
+        right.Controls.Add(new Panel { Dock = DockStyle.Fill, Margin = new Padding(0) }, 0, 3);
+        right.Controls.Add(buttons, 0, 4);
 
         AcceptButton = save;
         CancelButton = cancel;
@@ -159,7 +182,11 @@ public sealed class ProductEditForm : Form
             FillCombo(manufacturer, "SELECT name FROM dbo.manufacturers ORDER BY name");
             FillCombo(supplier, "SELECT name FROM dbo.suppliers ORDER BY name");
 
-            if (!productId.HasValue) return;
+            if (!productId.HasValue)
+            {
+                ShowPreview(string.Empty);
+                return;
+            }
             var table = Db.Query(
                 "SELECT p.article, p.name, c.name AS category, m.name AS manufacturer, " +
                 "s.name AS supplier, p.price, p.discount, p.stock, p.description, p.image " +
@@ -220,6 +247,8 @@ public sealed class ProductEditForm : Form
 
         preview.Image?.Dispose();
         preview.Image = File.Exists(source) ? Image.FromFile(source) : null;
+        noPhoto.Visible = string.IsNullOrWhiteSpace(path) || preview.Image is null;
+        noPhoto.BringToFront();
     }
 
     private void Save()
