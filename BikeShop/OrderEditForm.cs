@@ -252,7 +252,34 @@ public sealed class OrderEditForm : Form
         combo.ValueMember = table.Columns[0].ColumnName;
     }
 
-    private void AddItemRow() => items.Rows.Add(products.Rows[0]["id"], 1);
+    // Один товар — одна строка заказа (в order_items первичный ключ «заказ + товар»).
+    // Поэтому повторное нажатие добавляет следующий свободный товар, а если все уже
+    // в списке — увеличивает количество первой позиции.
+    private void AddItemRow()
+    {
+        var used = new HashSet<int>();
+        foreach (DataGridViewRow row in items.Rows)
+        {
+            if (row.IsNewRow) continue;
+            if (row.Cells[0].Value is not null) used.Add(Convert.ToInt32(row.Cells[0].Value));
+        }
+
+        foreach (DataRow product in products.Rows)
+        {
+            var id = Convert.ToInt32(product["id"]);
+            if (used.Contains(id)) continue;
+            items.Rows.Add(id, 1);
+            items.CurrentCell = items.Rows[items.Rows.Count - 1].Cells[1];
+            return;
+        }
+
+        if (items.Rows.Count > 0)
+        {
+            var first = items.Rows[0];
+            first.Cells[1].Value = Convert.ToInt32(first.Cells[1].Value ?? 1) + 1;
+            items.CurrentCell = first.Cells[1];
+        }
+    }
 
     private void RemoveItemRow()
     {
@@ -329,18 +356,35 @@ public sealed class OrderEditForm : Form
                 id = Convert.ToInt32(cmd.ExecuteScalar());
             }
 
+            // Объединяем одинаковые товары: в order_items ключ «заказ + товар».
+            var positions = new List<KeyValuePair<int, int>>();
+            var totals = new Dictionary<int, int>();
             foreach (DataGridViewRow row in items.Rows)
             {
                 if (row.IsNewRow) continue;
                 var productId = Convert.ToInt32(row.Cells[0].Value);
                 var quantity = Convert.ToInt32(row.Cells[1].Value ?? 1);
                 if (quantity <= 0) throw new InvalidOperationException("Количество должно быть положительным.");
+
+                if (totals.TryGetValue(productId, out var already))
+                {
+                    totals[productId] = already + quantity;
+                }
+                else
+                {
+                    totals[productId] = quantity;
+                    positions.Add(new KeyValuePair<int, int>(productId, quantity));
+                }
+            }
+
+            foreach (var position in positions)
+            {
                 using var cmd = new SqlCommand(
                     "INSERT dbo.order_items (order_id, product_id, quantity) VALUES (@id, @product, @qty)",
                     connection, transaction);
                 cmd.Parameters.AddWithValue("@id", id);
-                cmd.Parameters.AddWithValue("@product", productId);
-                cmd.Parameters.AddWithValue("@qty", quantity);
+                cmd.Parameters.AddWithValue("@product", position.Key);
+                cmd.Parameters.AddWithValue("@qty", totals[position.Key]);
                 cmd.ExecuteNonQuery();
             }
 
